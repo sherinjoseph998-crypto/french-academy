@@ -17,5 +17,6 @@ self.addEventListener('fetch', e => {
       const b = await hit.arrayBuffer(), from = +range[1], to = range[2] ? Math.min(+range[2], b.byteLength - 1) : b.byteLength - 1;
       return new Response(b.slice(from, to + 1), { status: 206, headers: { 'content-type': hit.headers.get('content-type') ?? 'audio/mpeg', 'content-range': `bytes ${from}-${to}/${b.byteLength}`, 'accept-ranges': 'bytes' } });
     })());
-  } else e.respondWith(fetch(e.request).then(keep).catch(async () => await caches.match(u.pathname) ?? await caches.match(new URL('./', self.location).pathname)));
+  // The page itself is always asked for again, so a new version appears at once.
+  } else e.respondWith(fetch(e.request.mode === 'navigate' ? u.href : e.request, { cache: 'no-cache' }).then(keep).catch(async () => await caches.match(u.pathname) ?? await caches.match(new URL('./', self.location).pathname)));
 });
